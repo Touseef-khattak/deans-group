@@ -133,7 +133,7 @@ export default function LocationsMap() {
         if (!res.ok) throw new Error('style');
         const style = themeStyle(await res.json());
         if (cancelled) return;
-        maplibregl.setWorkerUrl('/vendor/maplibre-gl-worker.mjs'); // see scripts/copy-vendor.mjs
+        maplibregl.setWorkerUrl('/vendor/maplibre-gl-worker.js'); // see scripts/copy-vendor.mjs
         const m = new maplibregl.Map({ container: container!, style, center: [69.5, 32.6], zoom: 4.8, attributionControl: false });
         map = m;
         m.addControl(new maplibregl.AttributionControl({ compact: true }));
