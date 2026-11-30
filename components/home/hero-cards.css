@@ -1,0 +1,77 @@
+/* ---------------- HERO — timed card slider ---------------- */
+.hero-cards{
+  --hc-gutter:var(--gutter);
+  position:relative;height:100vh;height:100svh;min-height:600px;max-height:1100px;
+  overflow:hidden;background:var(--near-black);color:#fff;touch-action:pan-y;
+}
+.hc-stage{position:absolute;inset:0}
+
+/* before JS has positioned the queue, show only the first slide full-bleed */
+.hc-card{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;
+  background:var(--near-black);box-shadow:0 10px 30px rgba(0,0,0,.45);will-change:transform,width,height}
+.hero-cards:not(.ready) .hc-card:not(:first-child),
+.hero-cards:not(.ready) .hc-pagination,
+.hero-cards:not(.ready) [data-details="1"]{visibility:hidden}
+.hc-card img{object-fit:cover;object-position:50% 42%}
+
+.hc-card-label{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;pointer-events:none;
+  background:linear-gradient(to top,rgba(16,19,20,.85),rgba(16,19,20,0));}
+.hc-card-label i{display:block;width:26px;height:3px;border-radius:3px;background:var(--lime);margin-bottom:8px}
+.hc-card-label .pl{display:block;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.hc-card-label .nm{display:block;font-family:var(--display);font-weight:600;font-size:1rem;line-height:1.15;margin-top:2px;color:#fff}
+.hc-card-btn{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;cursor:pointer;border-radius:inherit}
+.hc-card-btn:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.hc-card:has(.hc-card-btn[tabindex="-1"]) .hc-card-btn{cursor:default;pointer-events:none}
+
+/* legibility scrim — sits over the full-bleed slide, under the queue + caption */
+.hc-scrim{position:absolute;inset:0;z-index:21;pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(16,19,20,.55) 0,rgba(16,19,20,0) 28%),
+    linear-gradient(to right,rgba(16,19,20,.78) 0,rgba(16,19,20,.45) 38%,rgba(16,19,20,0) 62%),
+    linear-gradient(to top,rgba(16,19,20,.7) 0,rgba(16,19,20,0) 45%)}
+
+/* caption (two buffers, swapped on each step) */
+.hc-details{position:absolute;left:var(--hc-gutter);bottom:140px;width:min(640px,48vw);z-index:22}
+.hc-details[data-details="1"]{opacity:0}
+.hc-line{display:block;overflow:hidden;padding-bottom:.06em}
+.hc-line>*{display:block}
+.hc-eyebrow{margin-bottom:var(--space-2)}
+.hc-title{color:#fff;margin-bottom:var(--space-3);font-weight:600;line-height:.98;letter-spacing:-.02em}
+.hc-t1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(1.9rem,1.2rem + 2.4vw,3.4rem);color:var(--lime);line-height:1.05}
+.hc-t2{font-family:var(--display);font-size:clamp(2.6rem,1.4rem + 4.2vw,5.4rem);text-transform:uppercase}
+.hc-desc{color:rgba(255,255,255,.86);max-width:46ch;margin-bottom:var(--space-4);font-size:clamp(.95rem,.9rem + .25vw,1.08rem)}
+
+/* pagination */
+.hc-pagination{position:absolute;z-index:40;display:flex;align-items:center;gap:12px}
+.hc-arrow{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(16,19,20,.3);
+  color:#fff;font-size:1.35rem;line-height:1;cursor:pointer;display:grid;place-items:center;
+  transition:background .2s,border-color .2s,color .2s;backdrop-filter:blur(6px)}
+.hc-arrow:hover{background:var(--lime);border-color:var(--lime);color:var(--near-black)}
+.hc-play .i-pause{width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.hc-play .i-play{display:none;width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.hc-play[data-state="paused"] .i-pause{display:none}
+.hc-play[data-state="paused"] .i-play{display:block}
+.hc-progress{width:clamp(110px,14vw,220px);height:2px;background:rgba(255,255,255,.28);margin-left:8px;overflow:hidden}
+.hc-progress i{display:block;height:100%;background:var(--lime);transform-origin:left;transform:scaleX(0)}
+.hc-num{font-family:var(--display);font-size:.9rem;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums;min-width:62px}
+.hc-num b{color:#fff;font-size:1.5rem;font-weight:700}
+
+.hc-indicator{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:45;background:rgba(255,255,255,.08)}
+.hc-indicator i{display:block;height:100%;background:var(--lime);transform-origin:left;transform:scaleX(0)}
+
+@media(max-width:759px){
+  .hero-cards{min-height:640px}
+  .hc-details{left:20px;width:calc(100% - 40px)}
+  .hc-scrim{background:
+    linear-gradient(to bottom,rgba(16,19,20,.6) 0,rgba(16,19,20,0) 30%),
+    linear-gradient(to top,rgba(16,19,20,.92) 0,rgba(16,19,20,.7) 50%,rgba(16,19,20,.15) 80%)}
+  .hc-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:var(--space-3)}
+  .hc-cta .cta{padding:12px 18px;font-size:.85rem}
+  .hc-arrow{width:38px;height:38px;font-size:1.15rem}
+  .hc-pagination{gap:8px}
+  .hc-progress{width:72px}
+  .hc-num{min-width:auto}
+  .hc-card-label{padding:30px 10px 10px}
+  .hc-card-label .nm{font-size:.82rem}
+  .hc-card-label .pl{font-size:.58rem}
+}
