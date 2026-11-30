@@ -5,6 +5,7 @@ import StoryFlythrough from '@/components/home/StoryFlythrough';
 import ProjectViewer from '@/components/home/ProjectViewer';
 import LocationsMap from '@/components/home/LocationsMap';
 import NewsletterForm from '@/components/home/NewsletterForm';
+import SkylineStrip from '@/components/SkylineStrip';
 import { Counter } from '@/components/Motion';
 import { T } from '@/components/Lang';
 import { HERO_SLIDES, PROJECTS, projectHref } from '@/lib/projects';
@@ -176,6 +177,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <SkylineStrip />
 
       {/* ============ NEWSLETTER ============ */}
       <div className="newsletter" id="newsletter">

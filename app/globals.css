@@ -492,6 +492,13 @@ form{display:grid;gap:var(--space-2)}
 .dark-form .field input:focus,.dark-form .field select:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(166,206,57,.18)}
 
 /* ---------------- NEWSLETTER / WHATSAPP ---------------- */
+/* building strip on the light page, standing on the first dark closing band */
+.skyline{position:relative;height:133px;margin-top:var(--section-y);background:var(--bg);overflow:hidden}
+.skyline img{object-fit:cover;object-position:center bottom;mix-blend-mode:multiply}
+@media(max-width:700px){.skyline{height:88px}}
+.skyline+.newsletter{margin-top:0}
+footer.site>.skyline{margin-top:0}
+main.home~footer.site>.skyline{display:none} /* home shows it above the newsletter instead */
 .newsletter{margin-top:var(--section-y);background:var(--near-black);color:var(--on-dark);padding:var(--space-6) 0}
 .newsletter .wrap{display:grid;grid-template-columns:5fr 7fr;gap:var(--space-6);align-items:center}
 @media(max-width:900px){.newsletter .wrap{grid-template-columns:1fr;gap:var(--space-4)}}

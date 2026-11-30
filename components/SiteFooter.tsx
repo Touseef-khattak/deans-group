@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { NAV } from '@/lib/nav';
 import { T } from './Lang';
+import SkylineStrip from './SkylineStrip';
 
 const col = (keys: string[]) => keys.map(k => (
   <Link key={k} href={NAV[k].href}><T en={NAV[k].en} ur={NAV[k].ur} /></Link>
@@ -17,6 +18,7 @@ export default async function SiteFooter() {
   const year = await currentYear();
   return (
     <footer className="site">
+      <SkylineStrip />
       <div className="wrap">
         <div className="cols">
           <div>
