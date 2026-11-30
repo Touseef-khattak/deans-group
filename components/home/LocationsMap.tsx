@@ -11,7 +11,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { Map as MLMap, Marker, Popup, LngLatBounds, StyleSpecification, LayerSpecification } from 'maplibre-gl';
 import { PROJECTS, projectHref, type Project } from '@/lib/projects';
-import { prefersReducedMotion } from '../Motion';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 const CITY_ORDER = ['Peshawar', 'Islamabad', 'Karachi'] as const;
@@ -115,12 +114,12 @@ export default function LocationsMap() {
   const [hover, setHover] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const api = useRef<{ flyTo: (p: Project) => void; reset: () => void; markers: Record<string, Marker> } | null>(null);
+  const [openCity, setOpenCity] = useState<Project['city'] | null>('Peshawar');
+  const api = useRef<{ flyTo: (p: Project) => void; flyToCity: (city: Project['city']) => void; reset: () => void; markers: Record<string, Marker> } | null>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current, container = canvasRef.current; if (!wrap || !container) return;
     let map: MLMap | null = null, settled = false, cancelled = false, failT = 0;
-    const reduced = prefersReducedMotion();
     const finish = (ok: boolean) => {
       if (settled || cancelled) return; settled = true; window.clearTimeout(failT);
       setMode(ok ? 'geo' : 'fallback');
@@ -135,7 +134,7 @@ export default function LocationsMap() {
         const style = themeStyle(await res.json());
         if (cancelled) return;
         maplibregl.setWorkerUrl('/vendor/maplibre-gl-worker.mjs'); // see scripts/copy-vendor.mjs
-        const m = new maplibregl.Map({ container: container!, style, center: [69.5, 32.6], zoom: 4.8, attributionControl: false, cooperativeGestures: true });
+        const m = new maplibregl.Map({ container: container!, style, center: [69.5, 32.6], zoom: 4.8, attributionControl: false });
         map = m;
         m.addControl(new maplibregl.AttributionControl({ compact: true }));
         m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -145,10 +144,17 @@ export default function LocationsMap() {
           const bounds: LngLatBounds = new maplibregl.LngLatBounds();
           const markers: Record<string, Marker> = {};
           const popup: Popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 20, className: 'geo-popup' });
-          const fit = (duration: number) => map!.fitBounds(bounds, { padding: 60, maxZoom: 6, duration });
+          // `essential` keeps the fly-in animating even when the OS has reduced motion on
+          const fit = (duration: number) => map!.fitBounds(bounds, { padding: 60, maxZoom: 6, duration, essential: true });
+          const flyToCity = (city: Project['city']) => {
+            setActive(null); popup.remove();
+            const cb = new maplibregl.LngLatBounds();
+            PROJECTS.filter(p => p.city === city).forEach(p => cb.extend([p.lng, p.lat]));
+            map!.fitBounds(cb, { padding: 90, maxZoom: 13, linear: false, curve: 1.4, speed: 0.9, essential: true });
+          };
           const flyTo = (p: Project) => {
-            setActive(p.slug);
-            map!.flyTo({ center: [p.lng, p.lat], zoom: 15.3, curve: 1.4, speed: 0.8, essential: !reduced });
+            setActive(p.slug); setOpenCity(p.city);
+            map!.flyTo({ center: [p.lng, p.lat], zoom: 14.5, curve: 1.4, speed: 0.8, essential: true });
             const card = document.createElement('div');
             card.className = 'geo-popup-card';
             card.innerHTML = `<span class="s-eyebrow"></span><h4></h4><p></p><a class="more">View project →</a>`;
@@ -169,7 +175,7 @@ export default function LocationsMap() {
             bounds.extend([p.lng, p.lat]);
           });
           fit(0);
-          api.current = { flyTo, markers, reset: () => { setActive(null); popup.remove(); fit(reduced ? 0 : 1400); } };
+          api.current = { flyTo, flyToCity, markers, reset: () => { setActive(null); popup.remove(); fit(1400); } };
           finish(true);
         });
       } catch { finish(false); }
@@ -200,20 +206,27 @@ export default function LocationsMap() {
       <aside className="map-legend">
         <div className="s-eyebrow">Site locations</div>
         <h3 style={{ margin: '6px 0 14px' }}>Eleven addresses, three cities</h3>
-        {CITY_ORDER.map(city => (
-          <div key={city}>
-            <div className="loc-city">{city}</div>
-            {PROJECTS.filter(p => p.city === city).map(p => (
-              <button type="button" key={p.slug} className={`city-row${active === p.slug ? ' on' : ''}`}
-                onClick={() => api.current?.flyTo(p)} onMouseEnter={() => setHover(p.slug)} onMouseLeave={() => setHover(null)}>
-                <span className="cn">{p.name}</span><span className="cv">{p.statusLabel}</span>
+        {CITY_ORDER.map(city => {
+          const list = PROJECTS.filter(p => p.city === city), open = openCity === city;
+          return (
+            <div key={city} className={`loc-group${open ? ' open' : ''}`}>
+              <button type="button" className="loc-city" aria-expanded={open}
+                onClick={() => { setOpenCity(city); api.current?.flyToCity(city); }}>
+                <span className="loc-name"><span className="chev" aria-hidden="true" />{city}</span>
+                <span className="loc-count">{cityCount(list.length)}</span>
               </button>
-            ))}
-          </div>
-        ))}
+              {open && list.map(p => (
+                <button type="button" key={p.slug} className={`city-row${active === p.slug ? ' on' : ''}`}
+                  onClick={() => api.current?.flyTo(p)} onMouseEnter={() => setHover(p.slug)} onMouseLeave={() => setHover(null)}>
+                  <span className="cn">{p.name}</span><span className="cv">{p.statusLabel}</span>
+                </button>
+              ))}
+            </div>
+          );
+        })}
         <button className="cta ghost" type="button" onClick={() => api.current?.reset()}
           style={{ marginTop: 16, width: '100%', justifyContent: 'center' }}>Reset to Pakistan</button>
-        <div className="map-hint">Click a pin, or a project above, to fly in<br />
+        <div className="map-hint">Click a city or project above, or a pin, to fly in<br />
           <Link href="/developments">All developments →</Link></div>
       </aside>
     </div>
