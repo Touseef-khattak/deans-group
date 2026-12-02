@@ -66,7 +66,9 @@ export default function HeroCards({ slides }: { slides: HeroSlide[] }) {
       const cardW = mobile ? 104 : Math.round(Math.min(220, Math.max(150, W * 0.13)));
       const cardH = Math.round(cardW * (mobile ? 1.4 : 1.5));
       const gap = mobile ? 12 : Math.round(cardW * 0.16);
-      const top = mobile ? H - cardH - 78 : H - cardH - 118;
+      // on phones, lift the cards and controls clear of the review switch while it is on the page
+      const reserve = document.querySelector('.vsw') ? 34 : 0;
+      const top = mobile ? H - cardH - 78 - reserve : H - cardH - 118;
       const left = mobile ? 20 : Math.round(Math.max(W * 0.55, W - 4.2 * (cardW + gap)));
       L = { W, H, cardW, cardH, gap, top, left, mobile };
     };
