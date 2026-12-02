@@ -3,6 +3,8 @@ import { Bricolage_Grotesque, Instrument_Sans, Instrument_Serif, Noto_Nastaliq_U
 import { LangProvider } from '@/components/Lang';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import VariantSwitch from '@/components/VariantSwitch';
+import { Suspense } from 'react';
 import { RevealObserver } from '@/components/Motion';
 import './globals.css';
 
@@ -34,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <SiteFooter />
         </LangProvider>
         <RevealObserver />
+        <Suspense><VariantSwitch /></Suspense>
       </body>
     </html>
   );

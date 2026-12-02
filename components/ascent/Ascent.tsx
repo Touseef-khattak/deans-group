@@ -4,7 +4,7 @@
    finished buildings, projects pass as lit windows, and the rooftop looks over the skyline at dusk.
    Every element's CSS default is its finished state; GSAP only adds the way there. */
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/HardLink';
 import gsap from 'gsap';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';

@@ -4,7 +4,7 @@
    buildings, the 1971-to-today story, a night map and a closing logo are all the same cloud,
    re-formed by scroll position. All copy is real HTML above the canvas. */
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/HardLink';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { useCallback, useEffect, useRef, useState } from 'react';
