@@ -168,9 +168,10 @@ body:has(.cst) :is(.util,.site-header,footer.site,.skip-link,.urdu-note,#mobnav)
 .cst-ways b{font-weight:500;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
 
 /* footer */
-.cst-footer{position:relative;z-index:3;background:#030605;padding:0 var(--pad) 70px}
-.cst-skyline{height:120px;margin:0 calc(-1 * var(--pad));background:url(/ascent/skyline-cut.png) center bottom/cover no-repeat;filter:brightness(.55) saturate(.8)}
-.cst-cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px;padding:56px 0 40px;border-top:1px solid var(--line)}
+/* the footer is only dark from the ground line down: behind the buildings the sky of the section above shows */
+.cst-footer{--sky-h:max(9.75vw,100px);position:relative;z-index:3;background:linear-gradient(transparent var(--sky-h),#030605 var(--sky-h));padding:0 var(--pad) 70px}
+.cst-skyline{height:var(--sky-h);margin:0 calc(-1 * var(--pad));background:url(/ascent/skyline-cut.png) center bottom/auto 100% no-repeat;filter:brightness(.78) saturate(.85)}
+.cst-cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px;padding:56px 0 40px}
 .cst-cols img{width:110px;height:auto}
 .cst-cols p{margin-top:16px;color:var(--mist);font-size:.84rem;max-width:34ch}
 .cst-cols h4{font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}

@@ -1,6 +1,6 @@
 """One-off artwork for the Ascent variant (needs opencv-python and Pillow). Run from the repo root:
    python scripts/ascent-assets.py
-Writes the traced line art for the logo and the hero building, and a transparent skyline."""
+Writes the traced line art for the logo and the hero building, and a skyline for dark backgrounds."""
 import json
 import cv2
 import numpy as np
@@ -53,13 +53,14 @@ keep = cv2.GaussianBlur(keep, (3, 3), 0).astype(float)
 keep *= np.clip((h - np.arange(h)) / 60, 0, 1)[:, None]
 Image.fromarray(np.dstack([cv2.cvtColor(img, cv2.COLOR_BGR2RGB), keep.astype(np.uint8)]), 'RGBA').save(f'{OUT}/complex-cut.png', optimize=True)
 
-# skyline: white paper to transparency (flood from the top so white walls inside buildings survive)
-sky = np.array(Image.open('public/img/skyline-strip.png').convert('RGB'))
+# skyline for dark and dusk backgrounds: the supplied strip (public/img/skyline-strip.png, transparent sky)
+# fades into white at the bottom, which reads as haze on dark pages. Turn that fade into transparency.
+sky = np.array(Image.open('public/img/skyline-strip.png').convert('RGBA')).astype(float)
 h, w = sky.shape[:2]
-paper = (sky.min(axis=2) > 244).astype(np.uint8)
-n, labels = cv2.connectedComponents(paper, connectivity=4)
-outside = np.isin(labels, [l for l in np.unique(labels[0]) if l != 0]) & (paper == 1)
-a = cv2.GaussianBlur(np.where(outside, 0, 255).astype(np.uint8), (3, 3), 0).astype(float)
-a *= np.clip((h - np.arange(h)) / 28, 0, 1)[:, None]
-Image.fromarray(np.dstack([sky, a.astype(np.uint8)]), 'RGBA').save(f'{OUT}/skyline-cut.png', optimize=True)
+y = np.arange(h)[:, None]
+low = np.clip((y - h * 0.50) / (h * 0.22), 0, 1)                      # only the lower part of the strip
+white = np.clip((sky[:, :, :3].min(axis=2) - 150) / 90, 0, 1)         # how washed-out each pixel is
+fade = np.clip((h * 0.94 - y) / (h * 0.30), 0, 1)                     # and everything dissolves at the very base
+sky[:, :, 3] *= (1 - low * white) * fade
+Image.fromarray(sky.astype(np.uint8), 'RGBA').save(f'{OUT}/skyline-cut.png', optimize=True)
 print('skyline', w, h)
