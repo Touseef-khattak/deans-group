@@ -226,14 +226,16 @@ export async function createEngine(host: HTMLElement, logoSrc: string, sources: 
     const rect = host.getBoundingClientRect();
     pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     ray.setFromCamera(pointer, camera);
-    if (ray.ray.intersectPlane(plane, hit)) target.set(hit.x - group.position.x, hit.y - group.position.y);
+    if (ray.ray.intersectPlane(plane, hit)) target.set((hit.x - group.position.x) / group.scale.x, (hit.y - group.position.y) / group.scale.y);
   };
   const onLeave = () => { target.set(99, 99); pointer.set(0, 0); };
   window.addEventListener('pointermove', onMove);
   document.documentElement.addEventListener('pointerleave', onLeave);
 
   const clock = new THREE.Timer();
+  let active = true; // off while a solid section covers the canvas
   renderer.setAnimationLoop(stamp => {
+    if (!active) return;
     clock.update(stamp);
     uniforms.uTime.value = clock.getElapsed();
     uniforms.uPointer.value.lerp(target, target.x > 50 ? 1 : 0.14);
@@ -243,17 +245,19 @@ export async function createEngine(host: HTMLElement, logoSrc: string, sources: 
     renderer.render(scene, camera);
   });
 
-  const offset = new THREE.Vector2(0, 0.55), projected = new THREE.Vector3();
+  const projected = new THREE.Vector3();
 
   return {
     uniforms,
     setPair,
     setPhoto,
-    /* where the cloud sits: x shifts it aside for text on wide screens, y lifts it above the copy */
-    place(x: number, y: number) {
-      offset.set(narrow ? 0 : x, narrow ? y + 0.65 : y);
-      group.position.set(offset.x, offset.y, 0);
+    /* where the cloud sits: x and scale make room for text beside it on wide screens; narrow screens
+       keep it centred and above the copy */
+    place(x: number, y: number, scale = 1) {
+      group.position.set(narrow ? 0 : x, narrow ? y + 1.1 : y, 0);
+      group.scale.setScalar(narrow ? 1 : scale);
     },
+    setActive(on: boolean) { active = on; },
     setArcs(v: number) { arcMaterial.uniforms.uOpacity.value = v; arcs.visible = v > 0.01; },
     /* screen position (px, relative to the canvas) of a city on the map */
     cityOnScreen(i: number) {

@@ -11,10 +11,6 @@
 @media(max-width:600px){.vsw-label{display:none}.vsw a:not([aria-current="page"]) span{display:none}}
 
 /* make room for the pill where a version keeps content on the bottom edge */
-body .cst .cst-panel{bottom:52px}
-@media(min-width:701px){body .cst .cst-panel.cst-map{bottom:auto}}
-body .cst .cst-panel.cst-end{bottom:50px}
 body .asc .asc-ground{height:76px;align-content:start;padding-top:14px}
 body .asc .asc-skyline{bottom:76px}
 footer.site{padding-bottom:44px}
-@media(max-width:700px){body .cst .cst-panel.cst-map{bottom:48px}}

@@ -1,8 +1,8 @@
 'use client';
 
-/* Variant B, "Constellation": one particle field carries the whole home page. Logo loader, hero
-   buildings, the 1971-to-today story, a night map and a closing logo are all the same cloud,
-   re-formed by scroll position. All copy is real HTML above the canvas. */
+/* Variant B, "Constellation". A full home page that alternates two kinds of section:
+   particle scenes (transparent, the canvas behind shows through: hero, story, map, finale) and
+   solid content sections that scroll normally over it. All copy is real HTML. */
 import Image from 'next/image';
 import Link from '@/components/HardLink';
 import gsap from 'gsap';
@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PROJECTS, projectHref } from '@/lib/projects';
 import type { Engine } from './engine';
 import { CITIES } from './map-data';
+import { Companies, Figures, Footer, Latest, Newsletter, Portfolio, ValuesNews } from './sections';
 import './constellation.css';
 
 const LOGO = '/img/logos/deans-group.png';
@@ -23,28 +24,26 @@ const SOURCES = [
   { src: bySlug('heights').image, mode: 'cut' as const },
   { src: bySlug('shopping-mall').image, mode: 'cut' as const },
   { src: '/img/projects/nasir-mansion-aerial.jpg', mode: 'frame' as const },
-  { src: bySlug('shahab-flats').image, mode: 'frame' as const },
 ];
-const SHAPE = { stars: 0, logo: 1, heights: 2, mall: 3, nasir: 4, shahab: 5, map: 6 };
+const SHAPE = { stars: 0, logo: 1, heights: 2, mall: 3, nasir: 4, map: 5 };
 const heroShape = (i: number) => (i === 0 ? SHAPE.heights : SHAPE.mall);
 
 const inHand = PROJECTS.filter(p => p.status === 'run').length;
+/* side: where the text sits; the building takes the other half */
 const STORY = [
-  { mark: '1971', shape: SHAPE.nasir, p: bySlug('nasir-mansion'), image: '/img/projects/nasir-mansion-aerial.jpg',
+  { mark: '1971', shape: SHAPE.nasir, p: bySlug('nasir-mansion'), image: '/img/projects/nasir-mansion-aerial.jpg', side: 'left',
     title: 'It began on Railway Road', text: bySlug('nasir-mansion').kind },
-  { mark: '1982', shape: SHAPE.shahab, p: bySlug('shahab-flats'), image: bySlug('shahab-flats').image,
-    title: 'The move into housing', text: bySlug('shahab-flats').kind },
-  { mark: '2004', shape: SHAPE.mall, p: bySlug('shopping-mall'), image: bySlug('shopping-mall').image,
+  { mark: '2004', shape: SHAPE.mall, p: bySlug('shopping-mall'), image: bySlug('shopping-mall').image, side: 'right',
     title: 'A national footprint', text: 'Deans Shopping Mall, Main Tariq Road, Karachi — 350 retail units.' },
-  { mark: 'Today', shape: SHAPE.heights, p: bySlug('heights'), image: bySlug('heights').image,
+  { mark: 'Today', shape: SHAPE.heights, p: bySlug('heights'), image: bySlug('heights').image, side: 'left',
     title: `${inHand} developments in hand`, text: 'Across Peshawar and Islamabad, including Deans Heights — five residential blocks in Hayatabad.' },
 ];
 
-/* one keyframe per page section, in order */
-const MAP_KEY = STORY.length + 1, END_KEY = STORY.length + 2;
-const RAIL = [{ label: 'Landmarks', key: 0 }, ...STORY.map((s, i) => ({ label: s.mark, key: i + 1 })),
-  { label: 'Map', key: MAP_KEY }, { label: 'Contact', key: END_KEY }];
-const PLACE = (k: number): [number, number] => (k === MAP_KEY ? [2.4, 0.2] : k === END_KEY ? [0, 1.15] : [0, 0.55]);
+type Place = [x: number, y: number, scale: number];
+const HERO_PLACE: Place = [0, 0.55, 1];
+const STORY_PLACES: Place[] = [HERO_PLACE, ...STORY.map<Place>(s => [s.side === 'left' ? 2.5 : -2.5, 0, 0.74])];
+const MAP_PLACE: Place = [2.4, 0, 1];
+const END_PLACE: Place = [0, 1.2, 0.85];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -58,17 +57,18 @@ export default function ParticleStage() {
   const lenis = useRef<Lenis | null>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const hero = useRef(0);
-  const [phase, setPhase] = useState<Phase>('loading');
   const phaseRef = useRef<Phase>('loading');
+  const [phase, setPhase] = useState<Phase>('loading');
   const [active, setActive] = useState(0);
+  const [nav, setNav] = useState<{ id: string; label: string }[]>([]);
+  const [here, setHere] = useState(0);
 
   const go = useCallback((p: Phase) => { phaseRef.current = p; setPhase(p); }, []);
 
-  const sections = () => Array.from(root.current!.querySelectorAll<HTMLElement>('[data-key]'));
-  const scrollToKey = (k: number) => {
-    const top = sections()[k].offsetTop;
-    if (lenis.current) lenis.current.scrollTo(top, { duration: 1.8 });
-    else window.scrollTo({ top });
+  const scrollToId = (id: string) => {
+    const el = document.getElementById(id)!;
+    if (lenis.current) lenis.current.scrollTo(el, { duration: 1.6 });
+    else el.scrollIntoView();
   };
 
   const playIntro = useCallback(() => {
@@ -77,10 +77,11 @@ export default function ParticleStage() {
     lenis.current?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
     hero.current = 0; setActive(0);
+    e.setActive(true);
     e.uniforms.uPhoto.value = 0;
     e.uniforms.uProgress.value = 0;
     e.setPair(SHAPE.stars, SHAPE.logo);
-    e.place(...PLACE(0));
+    e.place(...HERO_PLACE);
     e.setArcs(0);
     go('intro');
     const tl = gsap.timeline();
@@ -112,67 +113,82 @@ export default function ParticleStage() {
 
   useEffect(() => {
     const el = root.current!;
-    let cancelled = false, smooth = 0;
+    let cancelled = false, smooth = 0, current = -1;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
     if (!reduced) lenis.current = new Lenis({ lerp: 0.09 });
 
-    const list = sections();
-    const panels = list.map(s => s.querySelector<HTMLElement>('.cst-panel')!);
-    const marks = Array.from(el.querySelectorAll<HTMLElement>('.cst-rail button'));
-    const labels = Array.from(el.querySelectorAll<HTMLElement>('.cst-city'));
+    const all = <T extends Element = HTMLElement>(s: string) => Array.from(el.querySelectorAll<T & HTMLElement>(s));
+    const named = all('[data-nav]'), solids = all('[data-solid]'), story = all('[data-story]');
+    const mapScene = el.querySelector<HTMLElement>('[data-map]')!, endScene = el.querySelector<HTMLElement>('[data-end]')!;
+    const labels = all('.cst-city'), bar = el.querySelector<HTMLElement>('.cst-bar i')!;
+    setNav(named.map(s => ({ id: s.id, label: s.dataset.nav! })));
 
-    /* scroll position expressed in keyframes: 2.5 is half way from section 2 to section 3 */
-    const position = () => {
-      const y = window.scrollY, last = list.length - 1;
-      for (let i = last; i >= 0; i--) {
-        const top = list[i].offsetTop;
-        if (y >= top - 1) return i === last ? last : i + clamp((y - top) / (list[i + 1].offsetTop - top));
-      }
-      return 0;
-    };
+    // content blocks rise into place the first time they are seen
+    const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); reveal.unobserve(entry.target); }
+    }), { threshold: 0.15 });
+    all('[data-in]').forEach(n => reveal.observe(n));
 
     const frame = (time: number) => {
       lenis.current?.raf(time * 1000);
-      const e = engine.current, phaseNow = phaseRef.current;
-      if (phaseNow === 'still') return;
-      const p = position();
-      smooth = reduced ? p : lerp(smooth, p, 0.16);
+      const vh = window.innerHeight, y = window.scrollY;
+      bar.style.transform = `scaleX(${clamp(y / (document.documentElement.scrollHeight - vh))})`;
+      let at = 0;
+      named.forEach((s, i) => { if (s.offsetTop <= y + vh * 0.5) at = i; });
+      if (at !== current) { current = at; setHere(at); }
 
-      panels.forEach((panel, i) => {
-        const o = phaseNow === 'ready' ? clamp(1 - (Math.abs(smooth - i) - 0.18) / 0.22) : 0;
-        panel.style.opacity = String(o);
-        panel.style.visibility = o > 0.01 ? 'visible' : 'hidden';
-        panel.style.transform = `translateY(${(i - smooth) * 60}px)`;
-      });
-      marks.forEach((m, i) => m.setAttribute('aria-current', String(i === Math.round(smooth))));
-      if (!e || phaseNow !== 'ready') return;
+      const e = engine.current, ready = phaseRef.current === 'ready';
+      if (!e || !ready) return;
 
-      // at the very top the hero picker owns the particles; scrolling hands them to the scroll position
-      if (timeline.current?.isActive()) {
-        if (smooth < 0.04) return;
-        timeline.current.progress(1);
+      // nothing to draw while a solid section fills the screen
+      e.setActive(!solids.some(s => { const r = s.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; }));
+
+      const atEnd = y + vh > endScene.offsetTop;
+      const atMap = !atEnd && y + vh > mapScene.offsetTop && y < mapScene.offsetTop + mapScene.offsetHeight;
+      let onMap = 0, lift = 0; // lift: how far the pinned scene has already scrolled off the top
+
+      if (atMap || atEnd) {
+        // the map and the closing logo each assemble out of the stars as their section arrives
+        if (timeline.current?.isActive()) timeline.current.progress(1);
+        const scene = atEnd ? endScene : mapScene;
+        lift = Math.max(0, y + vh - (scene.offsetTop + scene.offsetHeight));
+        const t = clamp((y + vh - scene.offsetTop) / (vh * 1.1));
+        e.setPair(SHAPE.stars, atEnd ? SHAPE.logo : SHAPE.map);
+        e.uniforms.uProgress.value = t;
+        e.uniforms.uPhoto.value = 0;
+        e.place(...(atEnd ? END_PLACE : MAP_PLACE));
+        onMap = atMap ? clamp((t - 0.75) / 0.25) : 0;
+      } else {
+        // story: each change happens during the one screen before the next scene arrives
+        let target = 0;
+        for (let i = 1; i < story.length; i++) target += clamp((y - (story[i].offsetTop - vh)) / vh);
+        smooth = reduced ? target : lerp(smooth, target, 0.16);
+        if (timeline.current?.isActive()) {
+          if (smooth < 0.04) { e.setArcs(0); return; } // the hero picker owns the particles at the top
+          timeline.current.progress(1);
+        }
+        const shapes = [heroShape(hero.current), ...STORY.map(s => s.shape)];
+        const i = Math.min(shapes.length - 2, Math.floor(smooth)), f = clamp(smooth - i);
+        const a = shapes[i], b = shapes[i + 1], t = clamp((f - 0.22) / 0.56);
+        e.setPair(a, b);
+        e.uniforms.uProgress.value = t;
+        const arriving = f >= 0.5;
+        const alpha = arriving ? clamp((f - 0.74) / 0.18) : 1 - clamp((f - 0.08) / 0.18);
+        e.uniforms.uPhoto.value = e.setPhoto(arriving ? b : a) ? alpha : 0;
+        const from = STORY_PLACES[i], to = STORY_PLACES[i + 1];
+        e.place(lerp(from[0], to[0], t), lerp(from[1], to[1], t), lerp(from[2], to[2], t));
       }
 
-      const shapes = [heroShape(hero.current), ...STORY.map(s => s.shape), SHAPE.map, SHAPE.logo];
-      const i = Math.min(shapes.length - 2, Math.floor(smooth)), f = clamp(smooth - i);
-      const a = shapes[i], b = shapes[i + 1];
-      // hold, fade the photo back to particles, travel, sharpen into the next
-      e.setPair(a, b);
-      e.uniforms.uProgress.value = clamp((f - 0.22) / 0.56);
-      const arriving = f >= 0.5;
-      const alpha = arriving ? clamp((f - 0.74) / 0.18) : 1 - clamp((f - 0.08) / 0.18);
-      e.uniforms.uPhoto.value = e.setPhoto(arriving ? b : a) ? alpha : 0;
+      // the canvas leaves with its scene, so the particles never slide over the text or the footer
+      hostRef.current!.style.transform = lift ? `translateY(${-lift}px)` : '';
 
-      const t = clamp((f - 0.22) / 0.56), from = PLACE(i), to = PLACE(i + 1);
-      e.place(lerp(from[0], to[0], t), lerp(from[1], to[1], t));
-      const onMap = clamp(1 - Math.abs(smooth - MAP_KEY) / 0.3);
       e.setArcs(onMap);
       labels.forEach((label, c) => {
-        const at = e.cityOnScreen(c);
+        const point = e.cityOnScreen(c);
         label.style.opacity = String(onMap);
-        label.style.transform = `translate(${at.x}px,${at.y}px)`;
+        label.style.transform = `translate(${point.x}px,${point.y - lift}px)`;
       });
     };
     gsap.ticker.add(frame);
@@ -188,7 +204,7 @@ export default function ParticleStage() {
           e.setPhoto(SHAPE.heights);
           e.uniforms.uProgress.value = 1;
           e.uniforms.uPhoto.value = 1;
-          e.place(...PLACE(0));
+          e.place(...HERO_PLACE);
           go('ready');
         } else playIntro();
       } catch (err) {
@@ -200,6 +216,7 @@ export default function ParticleStage() {
     return () => {
       cancelled = true;
       gsap.ticker.remove(frame);
+      reveal.disconnect();
       timeline.current?.kill();
       engine.current?.dispose(); engine.current = null;
       lenis.current?.destroy(); lenis.current = null;
@@ -222,7 +239,6 @@ export default function ParticleStage() {
     <main id="main" className={`cst is-${phase}`} ref={root}>
       <div className="cst-sky" aria-hidden="true" />
       <div className="cst-canvas" ref={hostRef} aria-hidden="true" />
-      <div className="cst-shade" aria-hidden="true" />
 
       <div className="cst-loader" aria-hidden={phase === 'ready'}>
         {phase === 'loading' && <p role="status">Gathering light…</p>}
@@ -230,23 +246,31 @@ export default function ParticleStage() {
       </div>
 
       <header className="cst-top">
-        <button type="button" className="cst-brand" onClick={() => scrollToKey(0)}>Deans <span>Group of Companies</span></button>
+        <button type="button" className="cst-brand" onClick={() => scrollToId('cst-home')}>Deans <span>Group of Companies</span></button>
+        {nav[here] && <p className="cst-where" aria-hidden="true"><b>{String(here + 1).padStart(2, '0')} / {String(nav.length).padStart(2, '0')}</b>{nav[here].label}</p>}
         <nav aria-label="Primary">
-          <Link href="/developments">Developments</Link>
-          <Link href="/contact">Contact</Link>
+          <button type="button" onClick={() => scrollToId('cst-portfolio')}>Portfolio</button>
+          <button type="button" onClick={() => scrollToId('cst-companies')}>Companies</button>
+          <button type="button" onClick={() => scrollToId('cst-contact')}>Contact</button>
           {!still && <button type="button" onClick={playIntro}>Replay intro</button>}
         </nav>
+        <div className="cst-bar" aria-hidden="true"><i /></div>
       </header>
 
       <nav className="cst-rail" aria-label="Page sections">
-        {RAIL.map(r => <button type="button" key={r.label} onClick={() => scrollToKey(r.key)}><span>{r.label}</span></button>)}
+        {nav.map((n, i) => (
+          <button type="button" key={n.id} aria-current={i === here} onClick={() => scrollToId(n.id)}>
+            <span>{n.label}</span><em>{String(i + 1).padStart(2, '0')}</em>
+          </button>
+        ))}
       </nav>
 
       {CITIES.map(c => <span className="cst-city" key={c.name} aria-hidden="true"><b>{c.name}</b></span>)}
 
-      <section className="cst-section" data-key="0">
+      {/* 01 hero */}
+      <section className="cst-scene cst-hero-scene" id="cst-home" data-nav="Landmarks" data-story>
         {still && <Image className="cst-still" src={project.image} alt={project.name} width={1200} height={800} />}
-        <div className="cst-panel cst-hero">
+        <div className="cst-hero">
           <div key={project.slug} className="cst-title" aria-live="polite">
             <p className="cst-eyebrow">{project.city} · {project.statusLabel}</p>
             <h1>{project.name}</h1>
@@ -261,49 +285,68 @@ export default function ParticleStage() {
             ))}
           </div>
         </div>
+        <p className="cst-scrollcue" aria-hidden="true">Scroll</p>
       </section>
 
-      {STORY.map((s, i) => (
-        <section className="cst-section" data-key={i + 1} key={s.mark}>
-          {still && <Image className="cst-still" src={s.image} alt={s.p.name} width={1200} height={800} />}
-          <div className="cst-panel">
-            <div className="cst-story">
-              <p className="cst-year">{s.mark}</p>
-              <div>
-                <p className="cst-eyebrow">{s.p.name} · {s.p.city}</p>
-                <h2>{s.title}</h2>
-                <p className="cst-text">{s.text}</p>
-                <Link className="cst-link" href={projectHref(s.p.slug)}>View project</Link>
+      <Figures />
+
+      {/* 03 story */}
+      <div id="cst-story" data-nav="Our story">
+        {STORY.map((s, i) => (
+          <section className={`cst-scene cst-chapter ${s.side}`} key={s.mark} data-story>
+            {i === 0 && (
+              <div className="cst-chapter-head">
+                <span className="cst-num">03</span>
+                <p className="cst-eyebrow">Our story, 1971 to today</p>
               </div>
+            )}
+            {still && <Image className="cst-still" src={s.image} alt={s.p.name} width={1200} height={800} />}
+            <div className="cst-card">
+              <p className="cst-year">{s.mark}</p>
+              <p className="cst-eyebrow">{s.p.name} · {s.p.city}</p>
+              <h2>{s.title}</h2>
+              <p className="cst-text">{s.text}</p>
+              <Link className="cst-link" href={projectHref(s.p.slug)}>View project</Link>
             </div>
-          </div>
-        </section>
-      ))}
+          </section>
+        ))}
+      </div>
 
-      <section className="cst-section" data-key={MAP_KEY}>
-        <div className="cst-panel cst-map">
-          <p className="cst-eyebrow">The Deans landscape</p>
-          <h2>Eleven addresses, three cities</h2>
-          <ul>
-            {CITIES.map(c => (
-              <li key={c.name}><span>{c.name}</span><span>{PROJECTS.filter(p => p.city === c.name).length}</span></li>
-            ))}
-          </ul>
-          <Link className="cst-link" href="/#locations">Explore the live map</Link>
+      <Latest />
+      <Portfolio />
+      <Companies />
+
+      {/* 07 map */}
+      <section className="cst-scene cst-map-scene" id="cst-map" data-nav="Map" data-map>
+        <div className="cst-pin">
+          <div className="cst-map">
+            <span className="cst-num">07</span>
+            <p className="cst-eyebrow">The Deans landscape</p>
+            <h2>Where Deans <em>builds</em></h2>
+            <ul>
+              {CITIES.map(c => (
+                <li key={c.name}><span>{c.name}</span><span>{PROJECTS.filter(p => p.city === c.name).length}</span></li>
+              ))}
+            </ul>
+            <Link className="cst-link" href="/#locations">Explore the live map</Link>
+          </div>
         </div>
       </section>
 
-      <section className="cst-section" data-key={END_KEY}>
-        <div className="cst-panel cst-end">
-          <h2>Speak to a person, <em>not a portal.</em></h2>
-          <div className="cst-ways">
-            <Link href="/contact#whatsapp"><b>WhatsApp</b>Instant answers · live agent handoff</Link>
-            <Link href="/contact"><b>Direct line</b>Named contacts, direct emails</Link>
-            <Link href="/contact"><b>Site visit</b>In person or on video</Link>
+      <ValuesNews />
+      <Newsletter />
+
+      {/* closing logo */}
+      <section className="cst-scene cst-end-scene" data-end>
+        <div className="cst-pin">
+          <div className="cst-end">
+            <h2>Speak to a person, <em>not a portal.</em></h2>
+            <button type="button" className="cst-link" onClick={() => scrollToId('cst-home')}>Back to the top</button>
           </div>
-          <p className="cst-legal">Deans Group of Companies · Peshawar · Islamabad · Karachi</p>
         </div>
       </section>
+
+      <Footer />
     </main>
   );
 }
