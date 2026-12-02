@@ -14,13 +14,14 @@ import { useEffect, useRef, useState } from 'react';
 import { PROJECTS, projectHref } from '@/lib/projects';
 import logoLines from '@/public/ascent/logo-lines.json';
 import buildingLines from '@/public/ascent/complex-lines.json';
+import Landscape from './Landscape';
 import './ascent.css';
 
 const SEEN = 'deans-ascent-intro';
 const bySlug = (slug: string) => PROJECTS.find(p => p.slug === slug)!;
 const FLOORS = [
   { no: 'G', name: 'Arrival' }, { no: '1', name: 'Heritage' }, { no: '2', name: 'Portfolio' },
-  { no: '3', name: 'The Group' }, { no: 'R', name: 'Rooftop' },
+  { no: '3', name: 'Landscape' }, { no: '4', name: 'The Group' }, { no: 'R', name: 'Rooftop' },
 ];
 const STATS = [
   { k: 'Established', to: 1971, from: 1930, dec: 0, suffix: '' },
@@ -197,7 +198,7 @@ export default function Ascent() {
   };
 
   return (
-    <main id="main" className={`asc${floor === 2 || floor === 3 ? ' on-dark' : ''}${floor === 4 ? ' on-roof' : ''}`} ref={root}>
+    <main id="main" className={`asc${floor === 2 || floor === 4 ? ' on-dark' : ''}${floor === 5 ? ' on-roof' : ''}`} ref={root}>
       <div className="asc-loader">
         <div className="asc-door asc-door-l" />
         <div className="asc-door asc-door-r" />
@@ -296,14 +297,17 @@ export default function Ascent() {
           ))}
           <div className="asc-lead">
             <h2><em>See them on the map</em></h2>
-            <Link className="asc-link" href="/#locations">Explore the live map</Link>
+            <button type="button" className="asc-link" onClick={() => goTo(3)}>Go up to the landscape</button>
           </div>
         </div>
       </section>
 
       {/* 3 */}
+      <Landscape />
+
+      {/* 4 */}
       <section className="asc-group" data-floor>
-        <p className="asc-eyebrow">Floor 3 · The Group</p>
+        <p className="asc-eyebrow">Floor 4 · The Group</p>
         <h2>Six companies, <em>one name</em></h2>
         <ul className="asc-companies">
           {COMPANIES.map(c => (

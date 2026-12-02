@@ -16,9 +16,13 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 const CITY_ORDER = ['Peshawar', 'Islamabad', 'Karachi'] as const;
 
 /* recolour the stock style: neutral basemap, brand green kept for pins / active states */
-function themeStyle(style: StyleSpecification): StyleSpecification {
-  const BG = '#F0EEE8', BG2 = '#F7F6F2', LINE = '#E4E1DA', INK = '#14181A', INKSOFT = '#4B5359', MUTED = '#7C8388',
-    BRANDTINT = '#E6F1EA', WATER = '#DCE6E6', WATERLINE = '#B9C7C7';
+const PALETTE = {
+  bg: '#F0EEE8', bg2: '#F7F6F2', line: '#E4E1DA', ink: '#14181A', inkSoft: '#4B5359', muted: '#7C8388',
+  tint: '#E6F1EA', water: '#DCE6E6', waterLine: '#B9C7C7',
+};
+
+export function themeStyle(style: StyleSpecification, palette: typeof PALETTE = PALETTE): StyleSpecification {
+  const { bg: BG, bg2: BG2, line: LINE, ink: INK, inkSoft: INKSOFT, muted: MUTED, tint: BRANDTINT, water: WATER, waterLine: WATERLINE } = palette;
   const layers = style.layers.map(layer => {
     const L = { ...layer, paint: { ...(('paint' in layer && layer.paint) || {}) }, layout: { ...(('layout' in layer && layer.layout) || {}) } } as
       LayerSpecification & { paint: Record<string, unknown>; layout: Record<string, unknown>; 'source-layer'?: string };
