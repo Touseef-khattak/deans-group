@@ -3,7 +3,7 @@ export type NavItem = { key: string; href: string; en: string; ur: string };
 export const NAV: Record<string, NavItem> = {
   home:         { key: 'home',         href: '/',             en: 'Home',                    ur: 'صفحۂ اول' },
   universe:     { key: 'universe',     href: '/universe',     en: 'Deans Universe',          ur: 'دینز یونیورس' },
-  developments: { key: 'developments', href: '/developments', en: 'Developments / Ventures', ur: 'منصوبے' },
+  developments: { key: 'developments', href: '/developments', en: 'Developments', ur: 'منصوبے' },
   hospitality:  { key: 'hospitality',  href: '/hospitality',  en: 'Hospitality',             ur: 'مہمان نوازی' },
   solutions:    { key: 'solutions',    href: '/solutions',    en: 'Solutions',               ur: 'حل' },
   industries:   { key: 'industries',   href: '/industries',   en: 'Industries',              ur: 'صنعتیں' },

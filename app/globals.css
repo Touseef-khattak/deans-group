@@ -502,7 +502,6 @@ form{display:grid;gap:var(--space-2)}
 footer.site{position:relative}
 footer.site>.skyline{position:absolute;left:0;right:0;bottom:100%;margin:0;pointer-events:none}
 main.inner>:last-child{padding-bottom:calc(var(--sky-h) + var(--space-5))}
-main.home~footer.site>.skyline{display:none} /* home shows it above the newsletter instead */
 .newsletter{margin-top:var(--section-y);background:var(--near-black);color:var(--on-dark);padding:var(--space-6) 0}
 .newsletter .wrap{display:grid;grid-template-columns:5fr 7fr;gap:var(--space-6);align-items:center}
 @media(max-width:900px){.newsletter .wrap{grid-template-columns:1fr;gap:var(--space-4)}}
@@ -646,3 +645,46 @@ footer.site p{color:var(--on-dark-soft);font-size:.86rem;max-width:34ch}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .js [data-reveal]{opacity:1;transform:none}
 }
+
+/* ================================================================
+   FINAL DESIGN (client staging feedback, Dec 2026)
+   Deans dark green + white, gold accents. The dark green (#173024) is the logo green's hue,
+   darkened; the logo itself keeps its own colours (#00A85A / #A7CF3B).
+   ================================================================ */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F4F6F4;
+  --ink:#173024; --ink-soft:#4A5A51; --muted:#74837A; --line:#E1E7E3;
+  --brand:#173024; --brand-dk:#0F2319; --brand-tint:#E8F0EB;
+  --lime:#D9BE84;                /* the accent on dark is now gold */
+  --near-black:#122619; --on-dark:#FFFFFF; --on-dark-soft:#A9BBB0;
+}
+h1,h2,h3,h4{font-weight:500}
+h1 em,h2 em{font-family:var(--serif);font-weight:500}
+body{font-weight:300}
+.cta{font-weight:500}
+
+/* header: white, larger centred logo, menu in evenly divided cells */
+.site-header.solid{background:#fff;backdrop-filter:none;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(23,48,36,.06)}
+.site-header .bar{max-width:none;padding:0;height:92px;gap:0;grid-template-columns:3fr 220px 3fr;align-items:stretch}
+.site-header .navset{gap:0;align-items:stretch}
+.site-header .navset a{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px;
+  font-size:.75rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);border-right:1px solid var(--line)}
+.site-header .navset.right a{border-right:0;border-left:1px solid var(--line)}
+.site-header .navset a::after{left:28%;right:28%;bottom:22px;height:1px;background:#A8833F}
+.site-header .navset a:hover{color:var(--ink)}
+.site-header .wordmark{align-self:center;justify-self:stretch;justify-content:center;height:100%;border-radius:0}
+.site-header .wordmark .brandmark{height:66px}
+@media(max-width:1040px){
+  .site-header .bar{grid-template-columns:auto 1fr auto;height:80px;padding:0 var(--gutter)}
+  .site-header .navset{display:none}
+  .site-header .burger{align-self:center}
+  .site-header .wordmark .brandmark{height:56px}
+}
+html[data-header="dark"] .site-header.solid{background:#fff}
+html[data-header="dark"] .site-header.solid .navset a{color:var(--ink-soft)}
+html[data-header="dark"] .site-header.solid .burger{color:var(--ink);border-color:var(--line)}
+
+/* the homepage ends on its own rooftop skyline, so the footer's copy is not repeated
+   (a page kept hidden by the router carries an inline display style) */
+body:has(main.home:not([style*="display"])) footer.site>.skyline{display:none}
+.fx .story-fly .wrap{padding-top:80px;padding-bottom:80px}

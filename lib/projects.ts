@@ -1,7 +1,8 @@
 /* Single source of truth for the eleven Deans developments.
    Every figure here is carried over from the approved v2 design and the client
-   brief — nothing is invented. Coordinates are locality-level (road / sector),
-   not surveyed building pins: swap in real GPS points when the client supplies them. */
+   brief — nothing is invented. Coordinates are Google Maps pins (looked up Dec 2026), to be
+   confirmed by the client. Two are NOT reliable: 'apartments' matched a listing named "Town Deans
+   Apartments", and 'medicine-center' was not found, so it keeps an approximate Hayatabad point. */
 
 export type ProjectStatus = 'done' | 'run';
 
@@ -21,37 +22,37 @@ export type Project = {
 export const PROJECTS: Project[] = [
   { slug: 'nasir-mansion', name: 'Nasir Mansion', city: 'Peshawar', location: 'Railway Road No. 2, Peshawar Cantt',
     status: 'done', statusLabel: 'Completed · 1971', kind: 'Where it began — 60,000 sq ft, 48 shops, 43 offices and the group’s first name on a façade.',
-    image: '/img/projects/nasir-mansion.jpg', lat: 34.004, lng: 71.552 },
+    image: '/img/projects/nasir-mansion.jpg', lat: 34.0072949, lng: 71.5593604 },
   { slug: 'shahab-flats', name: 'Shahab Flats', city: 'Peshawar', location: 'Kohat Road, Peshawar',
     status: 'done', statusLabel: 'Completed · 1982', kind: '42 apartments across a multi-tower complex — the move into housing.',
-    image: '/img/projects/shahab-flats.jpg', lat: 33.993, lng: 71.546 },
+    image: '/img/projects/shahab-flats.jpg', lat: 33.983619, lng: 71.562998 },
   { slug: 'trade-centre', name: 'Deans Trade Centre', city: 'Peshawar', location: 'Peshawar Cantt',
     status: 'done', statusLabel: 'Completed', kind: 'Retail & corporate landmark.',
-    image: '/img/projects/deans-trade-centre.jpg', lat: 34.0067, lng: 71.5498 },
+    image: '/img/projects/deans-trade-centre.jpg', lat: 34.0008149, lng: 71.5454357 },
   { slug: 'shopping-mall', name: 'Deans Shopping Mall', city: 'Karachi', location: 'Main Tariq Road, Karachi',
     status: 'done', statusLabel: 'Completed · 2004', kind: '350 retail units — and a national footprint.',
-    image: '/img/projects/deans-shopping-mall.jpg', lat: 24.871, lng: 67.053 },
+    image: '/img/projects/deans-shopping-mall.jpg', lat: 24.8759041, lng: 67.0628052 },
   { slug: 'heights', name: 'Deans Heights', city: 'Peshawar', location: 'Hayatabad, Peshawar',
     status: 'run', statusLabel: 'In hand', kind: 'Five residential blocks.',
-    image: '/img/projects/deans-heights.jpg', lat: 33.995, lng: 71.455 },
+    image: '/img/projects/deans-heights.jpg', lat: 33.9693789, lng: 71.4371385 },
   { slug: 'complex', name: 'Deans Complex', city: 'Peshawar', location: 'University Road, Peshawar',
     status: 'run', statusLabel: 'In hand', kind: 'Three-block residences.',
-    image: '/img/projects/deans-complex.jpg', lat: 34.0075, lng: 71.54 },
+    image: '/img/projects/deans-complex.jpg', lat: 33.995825, lng: 71.4659744 },
   { slug: 'apartments', name: 'Deans Apartments', city: 'Peshawar', location: 'Old Bara Road, University Town, Peshawar',
     status: 'run', statusLabel: 'In hand', kind: 'Residences.',
-    image: '/img/projects/deans-apartments.jpg', lat: 34.0125, lng: 71.521 },
+    image: '/img/projects/deans-apartments.jpg', lat: 33.9945961, lng: 71.5039952 },
   { slug: 'medicine-center', name: 'Deans Medicine Center', city: 'Peshawar', location: 'Phase 4, Hayatabad, Peshawar',
     status: 'run', statusLabel: 'In hand', kind: 'Medical & commercial plaza.',
     image: '/img/projects/deans-medicine-centre.jpg', lat: 33.988, lng: 71.47 },
   { slug: 'apartments-one', name: 'Deans Apartments One', city: 'Islamabad', location: 'Sector G-11/3, Islamabad',
     status: 'run', statusLabel: 'In hand', kind: 'Premium residences.',
-    image: '/img/projects/deans-apartments-one.jpg', lat: 33.6742, lng: 73.0032 },
+    image: '/img/projects/deans-apartments-one.jpg', lat: 33.6769598, lng: 73.0031285 },
   { slug: 'commercial-center', name: 'Deans Commercial Center', city: 'Peshawar', location: 'Ashraf Road, Peshawar',
     status: 'run', statusLabel: 'In hand · 2026', kind: 'Commercial — offices & retail.',
-    image: '/img/projects/deans-commercial-centre.jpg', lat: 34.0125, lng: 71.578 },
+    image: '/img/projects/deans-commercial-centre.jpg', lat: 34.0111257, lng: 71.5739893 },
   { slug: 'arcade', name: 'Deans Arcade', city: 'Islamabad', location: 'Sector I-16, Islamabad',
     status: 'run', statusLabel: 'In hand · 2026', kind: 'Commercial.',
-    image: '/img/projects/deans-arcade.jpg', lat: 33.5922, lng: 72.9338 },
+    image: '/img/projects/deans-arcade.jpg', lat: 33.5967971, lng: 72.9392037 },
 ];
 
 export const projectHref = (slug: string) => `/developments#prj-${slug}`;
