@@ -3,14 +3,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NAV, type NavItem } from '@/lib/nav';
 import { useLang, T } from './Lang';
-
-const subscribeScroll = (cb: () => void) => {
-  window.addEventListener('scroll', cb, { passive: true });
-  return () => window.removeEventListener('scroll', cb);
-};
 
 function NavLink({ item, current, onClick }: { item: NavItem; current: boolean; onClick?: () => void }) {
   return (
@@ -22,9 +17,7 @@ function NavLink({ item, current, onClick }: { item: NavItem; current: boolean; 
 
 export default function SiteHeader() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
-  const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 40, () => false);
-  const solid = !isHome || scrolled; // transparent over the home hero until scrolled; always solid elsewhere
+  const isHome = pathname === '/' || pathname === '/full';
   const [open, setOpen] = useState(false);
   const { ur, toggle } = useLang();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -67,7 +60,7 @@ export default function SiteHeader() {
           </div>
         </div>
       </div>
-      <header className={`site-header${isHome ? ' over-hero' : ''}${solid ? ' solid' : ''}`}>
+      <header className="site-header solid">
         <div className="wrap bar">
           <button className="burger" type="button" aria-expanded={open} aria-controls="mobnav" onClick={() => setOpen(v => !v)}>
             Menu

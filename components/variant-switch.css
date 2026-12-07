@@ -1,16 +1,14 @@
-/* review switch: small pill, bottom centre, above every version */
-.vsw{position:fixed;z-index:1100;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;
-  padding:3px;border-radius:999px;background:rgba(14,18,17,.9);border:1px solid rgba(255,255,255,.18);
+/* review switch: small pill, bottom centre, above both versions */
+.vsw{position:fixed;z-index:210;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;
+  padding:3px;border-radius:999px;background:rgba(14,22,18,.92);border:1px solid rgba(255,255,255,.2);
   box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:var(--sans);font-size:.7rem;white-space:nowrap}
-.vsw-label{padding:0 8px 0 10px;color:#8F9894;letter-spacing:.2em;text-transform:uppercase;font-size:.58rem}
+.vsw-label{padding:0 8px 0 10px;color:#9BA8A1;letter-spacing:.2em;text-transform:uppercase;font-size:.58rem}
 .vsw a{display:flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:999px;color:#E9ECEA;text-decoration:none}
 .vsw a:hover{background:rgba(255,255,255,.12)}
-.vsw a[aria-current="page"]{background:#F4EFE4;color:#10201A}
+.vsw a[aria-current="page"]{background:#fff;color:#173024}
 .vsw a:focus-visible{outline:2px solid #D9BE84;outline-offset:2px}
 .vsw b{font-weight:600}
-@media(max-width:600px){.vsw-label{display:none}.vsw a:not([aria-current="page"]) span{display:none}}
-
-/* make room for the pill where a version keeps content on the bottom edge */
-body .asc .asc-ground{height:76px;align-content:start;padding-top:14px}
-body .asc .asc-skyline{bottom:76px}
+.vsw button{height:24px;margin-left:4px;padding:0 11px;border:0;border-left:1px solid rgba(255,255,255,.2);background:none;color:#D9BE84;font:inherit;cursor:pointer}
+.vsw button:hover{color:#fff}
+@media(max-width:600px){.vsw-label{display:none}.vsw button{font-size:0;padding:0 10px}.vsw button::after{content:'↻';font-size:.9rem}}
 footer.site{padding-bottom:44px}
